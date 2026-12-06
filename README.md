@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.5.0 Graphics Compatibility
+# BioShock-iOS — 0.6.0 Metal Rendering
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -13,7 +13,7 @@ Select a legally acquired original PC installation folder containing `Builds/Rel
 - Requires enough space for both old and new copies during replacement. App-private data is excluded from backup; no game data is sent to GitHub.
 
 ## Build and validate
-Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Graphics Compatibility Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
+Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Metal Rendering Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
 
 ## Runtime research
 - https://github.com/phys-winner/pc_decomp_bs1 — PC static recompilation. Evaluate reproducibility and license before integration.
@@ -32,19 +32,26 @@ Reference fingerprint source: https://github.com/phys-winner/pc_decomp_bs1/blob/
 - Bounded 32-bit offset arena, aligned bump allocation, range-checked reads and writes. The probe uses 64 bytes of non-executable storage; it is not an x86 address space implementation.
 - Manifest-backed read-only VFS, case-insensitive lookup, Windows-style separators accepted, traversal/absolute paths and symlinks rejected. Reads are limited to 1 MiB, capped at EOF and checked against the stored file size. This assumes a private store and serialized writers; not a sandbox for untrusted native modules.
 - Synthetic host test reads four original fixture bytes through the Swift/C callback and verifies their sum and AOT result. The device UI can also verify the installed manifest and read the first four bytes of an imported map through the same ABI.
-- Neither probe interprets gameplay data or executes game code. No Win32 API exports, actual game entry point, graphics/audio backend or proprietary game module has been integrated.
+- Neither probe interprets gameplay data or executes game code. No Win32 API exports, actual game entry point, audio backend or proprietary game module has been integrated. See below for the synthetic Metal backend.
 
 Next gate: run the existing tests and compile on macOS, validate the fixture on ARM64 hardware, obtain authorized reproducible game module inputs, then implement the specific platform ABI required by that module. No JIT.
 
 ## Graphics compatibility foundation
-A CPU-only Swift command recorder models a limited D3D9-inspired subset. It does not expose COM/IDirect3DDevice9, translate shaders, or implement a real Direct3D device. No GPU submission yet.
+A CPU-only Swift command recorder models a limited D3D9-inspired subset. It does not expose COM/IDirect3DDevice9, translate shaders, or implement a real Direct3D device. The recorder itself performs no GPU submission; the Metal fixture consumer below does.
 - D3DFMT_A8R8G8B8 (21) / X8R8G8B8 (22): pitched little-endian BGRA upload, XRGB alpha forced opaque.
 - INDEX16 (101) and INDEX32 (102), arbitrary vertex stride, indexed triangle lists with bounds validation (zero base vertex).
 - Immutable draw snapshots: resource bytes, texture, depth/cull/blend state, clear ARGB. State is recorded, not rendered.
 - Monotonic handles, release, begin/end/cancel frame, bounds and budget checks. The budget limits logical live and currently recorded resource bytes, not total process memory or returned frames retained by callers. Single-owner API.
-- Original synthetic XYZ triangle and 1x1 texture form a reproducible frame for the next Metal backend. The UI displays recorded command counts only.
+- Original synthetic XYZ triangle and 1x1 texture form a reproducible frame for the Metal fixture consumer.
 - Eleven Swift tests added; not executed yet. Real game module, Win32 graphics calls, shader translation, textures from actual game and rendering remain missing.
 
 References: https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat and https://learn.microsoft.com/en-us/windows/win32/direct3d9/dx9-graphics-reference-d3d-enums.
 
-Next: validate builds and implement a Metal consumer of the synthetic frame before integrating the real game graphics ABI.
+## Metal rendering foundation
+- Real Metal command encoding for the original synthetic frame: shared vertex/index buffers, BGRA texture upload, runtime compilation of original Metal shader source, indexed triangle draw, depth attachment, depth/blend/cull mappings.
+- Offscreen BGRA8 render target and GPU-to-CPU blit using aligned rows. Wait for command completion on a worker task, inspect center and corner pixels with tolerance, and show the actual readback in SwiftUI.
+- The current backend accepts only 12-byte float32 XYZ clip-space vertices and derives fixture UVs; it does not translate D3D9 shaders or support arbitrary game vertex layouts. It is not a swapchain or real-time renderer. The clockwise winding convention is fixture-specific; compatibility with game rendering is unverified.
+- GPU tests skip on a host without a Metal device; a successful compile alone is not device validation. Six new Swift tests cover mapping, pixel bounds, triangle readback, odd-width row handling and invalid targets. No tests or builds have been run for this revision.
+- Metal source compilation uses Apple's graphics API, not x86 CPU JIT.
+
+Next: validate the build and actual GPU readback, add audio/media foundation, and resolve the still-missing real game runtime and graphics ABI before claiming game rendering.

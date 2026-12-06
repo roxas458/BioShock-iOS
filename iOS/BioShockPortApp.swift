@@ -13,6 +13,7 @@ struct ImportView: View {
     @State private var status = "Select the original PC installation folder."
     @State private var busy = false
     @State private var manifest: GameManifest?
+    @State private var metalImage: MetalImage?
 
     private static func store() throws -> GameDataStore {
         let appSupport = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -28,7 +29,7 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.5.0 • Graphics Compatibility")
+                    Text("0.6.0 • Metal Rendering")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
@@ -48,7 +49,9 @@ struct ImportView: View {
                     }.disabled(busy)
                 }
                 Section("Graphics compatibility") {
-                    Text("CPU command recording only — no GPU rendering")
+                    Text("Synthetic offscreen Metal rendering — no game frames")
+                    Button("Run Metal GPU probe") { probeMetal() }.disabled(busy)
+                    if let image = metalImage { MetalPreview(image: image) }
                     Button("Validate synthetic graphics frame") {
                         do {
                             let frame = try GraphicsProbe.frame()
@@ -87,6 +90,25 @@ struct ImportView: View {
                 case .success(let folder): perform(source: folder)
                 }
             }
+        }
+    }
+
+    private func probeMetal() {
+        guard !busy else { return }
+        busy = true
+        metalImage = nil
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<MetalImage, Error> in
+                Result { try MetalProbe.run() }
+            }.value
+            switch result {
+            case .success(let image):
+                metalImage = image
+                status = "Metal command completed; \(image.width)x\(image.height) readback, \(image.drawCount) draw(s); pixel check: \(MetalProbe.validate(image) ? "PASS" : "FAIL"). Synthetic frame only."
+            case .failure(let error):
+                status = "Metal probe failed: \(error)"
+            }
+            busy = false
         }
     }
 
