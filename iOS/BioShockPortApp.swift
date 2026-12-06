@@ -28,9 +28,14 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.2.0 • Game Data Integration")
+                    Text("0.3.0 • Static Recompilation")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
-                    Text("Game runtime: not integrated")
+                    Text("CPU: \(RuntimeProbe.architecture)")
+                    Text("Game runtime: not linked")
+                    Button("Run native AOT fixture") {
+                        let value = RuntimeProbe.run()
+                        status = "Synthetic native fixture: \(value) / expected \(RuntimeProbe.expected). " + (value == RuntimeProbe.expected ? "PASS" : "FAIL")
+                    }.disabled(busy)
                 }
                 Section("Original PC game") {
                     Button("Import game folder") { choosing = true }.disabled(busy)
@@ -45,7 +50,7 @@ struct ImportView: View {
                         Text("Package headers: \(manifest.packageCount)")
                         Text("Size: \(ByteCountFormatter.string(fromByteCount: Int64(clamping: manifest.totalBytes), countStyle: .file))")
                         Text("Executable SHA-256: \(manifest.executableSHA256 ?? "Unavailable")").font(.caption).textSelection(.enabled)
-                        Text("Exact game version: unclassified")
+                        Text(GameBuildCatalog.label(manifest))
                     }
                 }
                 Section("Limitations") {

@@ -1,4 +1,4 @@
-name: iOS Game Data Validation
+name: iOS Static Recompilation Validation
 on:
   workflow_dispatch:
 concurrency:
@@ -11,6 +11,10 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Validate AOT generator
+        run: |
+          python3 tools/test_aot_probe.py
+          python3 tools/generate_aot_probe.py --check
       - run: swift test
       - run: brew install xcodegen
       - run: xcodegen generate
@@ -22,9 +26,9 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/BioShockIOS.app dist/Payload/
           lipo -verify_arch arm64 dist/Payload/BioShockIOS.app/BioShockIOS
           cd dist
-          zip -qr BioShockIOS-0.2.0-unsigned.ipa Payload
+          zip -qr BioShockIOS-0.3.0-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: BioShockIOS-0.2.0-unsigned
-          path: dist/BioShockIOS-0.2.0-unsigned.ipa
+          name: BioShockIOS-0.3.0-unsigned
+          path: dist/BioShockIOS-0.3.0-unsigned.ipa
           if-no-files-found: error
