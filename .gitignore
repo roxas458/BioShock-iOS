@@ -1,0 +1,10 @@
+.build/
+build/
+dist/
+*.xcodeproj/
+*.ipa
+*.exe
+*.dll
+GameData/
+DerivedData/
+.DS_Store

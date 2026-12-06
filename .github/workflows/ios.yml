@@ -1,0 +1,30 @@
+name: iOS Foundation Validation
+on:
+  workflow_dispatch:
+concurrency:
+  group: ios-foundation-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Compile ARM64 unsigned device application
+        run: xcodebuild -project BioShockIOS.xcodeproj -scheme BioShockIOS -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/BioShockIOS.app dist/Payload/
+          lipo -verify_arch arm64 dist/Payload/BioShockIOS.app/BioShockIOS
+          cd dist
+          zip -qr BioShockIOS-0.1.0-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BioShockIOS-0.1.0-unsigned
+          path: dist/BioShockIOS-0.1.0-unsigned.ipa
+          if-no-files-found: error
