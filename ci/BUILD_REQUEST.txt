@@ -1,2 +1,4 @@
 0.9.1 iOS Validation Build
 One requested validation run for main.
+
+Retry 2: corrected lipo architecture verification.
