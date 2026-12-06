@@ -1,6 +1,7 @@
 #ifndef BIOSHOCK_NATIVE_PROBE_H
 #define BIOSHOCK_NATIVE_PROBE_H
 #include <stdint.h>
+#include "NativeRuntime.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

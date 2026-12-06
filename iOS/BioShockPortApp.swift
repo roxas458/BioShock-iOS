@@ -28,10 +28,20 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.3.0 • Static Recompilation")
+                    Text("0.4.0 • Native Runtime")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
+                    Text("Experimental host ABI: \(NativeRuntime.abiVersion)")
+                    Button("Run host ABI fixture") {
+                        do {
+                            let report = try NativeRuntime.synthetic()
+                            status = "Synthetic host: native \(report.nativeValue), bytes \(report.bytesRead), sum \(report.byteSum), guest bytes \(report.guestBytesUsed)"
+                        } catch { status = error.localizedDescription }
+                    }.disabled(busy)
+                    Button("Probe imported map through native host") {
+                        probeInstalledMap()
+                    }.disabled(busy || manifest == nil)
                     Button("Run native AOT fixture") {
                         let value = RuntimeProbe.run()
                         status = "Synthetic native fixture: \(value) / expected \(RuntimeProbe.expected). " + (value == RuntimeProbe.expected ? "PASS" : "FAIL")
@@ -68,6 +78,22 @@ struct ImportView: View {
                 case .success(let folder): perform(source: folder)
                 }
             }
+        }
+    }
+
+    private func probeInstalledMap() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<NativeRuntimeReport, Error> in
+                Result { try NativeRuntime.installedMap(store: Self.store()) }
+            }.value
+            switch result {
+            case .success(let report):
+                status = "Map header read through native host: \(report.bytesRead) bytes, sum \(report.byteSum). Not game execution."
+            case .failure(let error): status = error.localizedDescription
+            }
+            busy = false
         }
     }
 
