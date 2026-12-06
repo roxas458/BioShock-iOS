@@ -1,4 +1,4 @@
-name: iOS Touch Controls Validation
+name: iOS Game Boot Diagnostics
 on:
   workflow_dispatch:
 concurrency:
@@ -15,7 +15,18 @@ jobs:
         run: |
           python3 tools/test_aot_probe.py
           python3 tools/generate_aot_probe.py --check
-      - run: swift test
+      - name: Run Swift tests
+        run: |
+          set -o pipefail
+          mkdir -p diagnostics
+          swift test 2>&1 | tee diagnostics/swift-test.log
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BioShockIOS-0.9.0-test-log
+          path: diagnostics/swift-test.log
+          if-no-files-found: ignore
       - run: brew install xcodegen
       - run: xcodegen generate
       - name: Compile ARM64 unsigned device application
@@ -26,9 +37,9 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/BioShockIOS.app dist/Payload/
           lipo -verify_arch arm64 dist/Payload/BioShockIOS.app/BioShockIOS
           cd dist
-          zip -qr BioShockIOS-0.8.0-unsigned.ipa Payload
+          zip -qr BioShockIOS-0.9.0-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: BioShockIOS-0.8.0-unsigned
-          path: dist/BioShockIOS-0.8.0-unsigned.ipa
+          name: BioShockIOS-0.9.0-unsigned
+          path: dist/BioShockIOS-0.9.0-unsigned.ipa
           if-no-files-found: error

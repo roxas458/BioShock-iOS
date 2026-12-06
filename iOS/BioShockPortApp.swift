@@ -14,6 +14,7 @@ struct ImportView: View {
     @State private var busy = false
     @State private var manifest: GameManifest?
     @State private var metalImage: MetalImage?
+    @State private var bootReport: BootReport?
 
     private static func store() throws -> GameDataStore {
         let appSupport = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -28,8 +29,16 @@ struct ImportView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Boot diagnostics") {
+                    Button("Run startup diagnostics") { validateBoot() }.disabled(busy)
+                    if let report = bootReport {
+                        Text(report.summary)
+                        NavigationLink("View and share report") { BootReportView(report: report) }
+                    }
+                    Text("Actual game boot blocked: game module not linked.").font(.caption)
+                }
                 Section("Platform") {
-                    Text("0.8.0 • Touch Controls")
+                    Text("0.9.0 • Game Boot Validation")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
@@ -103,6 +112,22 @@ struct ImportView: View {
         }
     }
 
+    private func validateBoot() {
+        guard !busy else { return }
+        busy = true
+        bootReport = nil
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<BootReport, Error> in
+                Result { BootValidator.run(store: try Self.store()) }
+            }.value
+            switch result {
+            case .success(let report): bootReport = report; status = report.summary
+            case .failure(let error): status = "Boot diagnostics failed: \(error)"
+            }
+            busy = false
+        }
+    }
+
     private func probeMedia() {
         guard !busy else { return }
         busy = true
@@ -158,6 +183,7 @@ struct ImportView: View {
     private func perform(source: URL?) {
         guard !busy else { return }
         busy = true
+        bootReport = nil
         Task {
             let result = await Task.detached(priority: .userInitiated) { () -> Result<GameManifest, Error> in
                 Result {
