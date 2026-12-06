@@ -38,7 +38,8 @@ jobs:
         run: |
           mkdir -p dist/Payload
           cp -R build/Build/Products/Release-iphoneos/BioShockIOS.app dist/Payload/
-          lipo -verify_arch arm64 dist/Payload/BioShockIOS.app/BioShockIOS
+          xcrun lipo dist/Payload/BioShockIOS.app/BioShockIOS -verify_arch arm64
+          xcrun lipo dist/Payload/BioShockIOS.app/BioShockIOS -archs | tee diagnostics/architecture.log
           /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' dist/Payload/BioShockIOS.app/Info.plist | grep -Fx 0.9.1
           cd dist
           zip -qr BioShockIOS-0.9.1-unsigned.ipa Payload
