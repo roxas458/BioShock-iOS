@@ -10,41 +10,84 @@ struct BioShockPortApp: App {
 
 struct ImportView: View {
     @State private var choosing = false
-    @State private var status = "Select the folder containing Builds and Content."
-    @State private var checking = false
+    @State private var status = "Select the original PC installation folder."
+    @State private var busy = false
+    @State private var manifest: GameManifest?
+
+    private static func store() throws -> GameDataStore {
+        let appSupport = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        var folder = appSupport.appendingPathComponent("GameData", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var attributes = URLResourceValues()
+        attributes.isExcludedFromBackup = true
+        try folder.setResourceValues(attributes)
+        return GameDataStore(root: folder)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.1.0 • Native iOS foundation")
+                    Text("0.2.0 • Game Data Integration")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("Game runtime: not integrated")
                 }
                 Section("Original PC game") {
-                    Button(checking ? "Inspecting…" : "Inspect game folder") { choosing = true }.disabled(checking)
+                    Button("Import game folder") { choosing = true }.disabled(busy)
+                    Button("Verify installed data") { perform(source: nil) }.disabled(busy || manifest == nil)
+                    if busy { ProgressView("Processing game files…") }
                     Text(status).textSelection(.enabled)
                 }
+                if let manifest {
+                    Section("Installed inventory") {
+                        Text("Files: \(manifest.files.count)")
+                        Text("Maps: \(manifest.mapCount)")
+                        Text("Package headers: \(manifest.packageCount)")
+                        Text("Size: \(ByteCountFormatter.string(fromByteCount: Int64(clamping: manifest.totalBytes), countStyle: .file))")
+                        Text("Executable SHA-256: \(manifest.executableSHA256 ?? "Unavailable")").font(.caption).textSelection(.enabled)
+                        Text("Exact game version: unclassified")
+                    }
+                }
                 Section("Limitations") {
-                    Text("Checks folder structure and PE header only. Does not run the Windows executable or copy game content.")
+                    Text("Local copy and integrity checks only. Package header probes do not parse objects, decompress resources or run the Windows executable. Keep sufficient free space for the new copy.")
                 }
             }
             .navigationTitle("BioShock iOS")
+            .task {
+                do { manifest = try Self.store().installed() }
+                catch { status = error.localizedDescription }
+            }
             .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
                 switch result {
                 case .failure(let error): status = error.localizedDescription
-                case .success(let folder):
-                    checking = true
-                    Task {
-                        let message = await Task.detached(priority: .userInitiated) {
-                            let scoped = folder.startAccessingSecurityScopedResource()
-                            defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
-                            let report = GameInspector.inspect(root: folder)
-                            return report.hasClassicLayout ? "Classic folder structure and x86 PE header detected. Exact build and runtime not validated." : report.issues.joined(separator: "\n")
-                        }.value
-                        status = message; checking = false
-                    }
+                case .success(let folder): perform(source: folder)
                 }
             }
+        }
+    }
+
+    private func perform(source: URL?) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<GameManifest, Error> in
+                Result {
+                    let store = try Self.store()
+                    if let source {
+                        let scoped = source.startAccessingSecurityScopedResource()
+                        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+                        return try store.importGame(from: source)
+                    }
+                    return try store.verify()
+                }
+            }.value
+            switch result {
+            case .success(let value):
+                manifest = value
+                status = "Local SHA-256 verification passed. Game version and runtime compatibility are not confirmed."
+            case .failure(let error): status = error.localizedDescription
+            }
+            busy = false
         }
     }
 }

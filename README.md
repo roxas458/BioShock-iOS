@@ -1,26 +1,23 @@
-# BioShock-iOS — 0.1.0 Native Foundation
+# BioShock-iOS — 0.2.0 Game Data Integration
 
-Unofficial experimental starting point for an ARM64 iOS port of the 2007 PC game. This is not a playable port or an official 2K product. No game assets, executable, decompiled code, or runtime from other projects are included.
+Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
-## What exists
-- Native SwiftUI folder picker and Metal device availability query.
-- Portable Swift game layout / x86 PE32 header inspector. Does not establish compatibility, identify a version, or execute the input.
-- Synthetic unit tests.
-- XcodeGen project definition and manually triggered macOS GitHub Actions workflow for an unsigned device IPA.
+## Local game import
+Select a legally acquired original PC installation folder containing `Builds/Release/Bioshock.exe` and `Content/Maps/*.bsm` (not Remastered). The Steam depot layout is documented at https://steamdb.info/depot/7671/.
+- Imports regular files from Builds and Content into an app-private generation directory; rejects symbolic links and case-insensitive collisions.
+- Streams SHA-256 and copies in chunks of up to 1 MiB. Reads the copied files again before atomically activating their manifest.
+- Preserves the previously installed generation on ordinary import failure. Interrupted imports can leave an inactive generation on disk; cleanup is not implemented yet.
+- Persists file inventory, sizes, digests and limited package magic probes. Verify installed data checks the inventory and hashes against this local baseline, not an official release manifest.
+- Exposes the executable SHA-256 for future exact-build matching; no trusted version database exists yet.
+- Package magic is a diagnostic only, not a package parser. Unknown or truncated headers are recorded, not assumed incompatible.
+- Requires enough space for both old and new copies during replacement. App-private data is excluded from backup; no game data is sent to GitHub.
 
 ## Build and validate
-Run `swift test` for the portable tests. On macOS with Xcode and XcodeGen installed, run `xcodegen generate`, then open `BioShockIOS.xcodeproj` and select your own development team to sign and test on a device. In GitHub Actions, manually run **iOS Foundation Validation**. The resulting IPA is unsigned and cannot be installed until appropriately signed. The workflow has not been run at creation time.
-
-Select a legally acquired original PC installation folder with `Builds/Release/Bioshock.exe` and `Content/Maps`. Case-sensitive paths are intentional. The app only inspects the folder while the security-scoped access is active. It does not import or persist the game yet.
+Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Game Data Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
 
 ## Runtime research
-- https://github.com/phys-winner/pc_decomp_bs1 — GPL-3.0-or-later; PC static recompilation. Clean checkout lacks prepared lifted code and other local inputs. Evaluate availability and provenance before integrating.
-- https://github.com/EddyGameDev/bioshock1-native-recomp — Xbox 360 recompilation; different game inputs.
-- https://github.com/FrostySL/deep-sea-runtime — GPL-3.0 engine reimplementation; partial campaign, Windows preview, possible separate iOS feasibility path.
+- https://github.com/phys-winner/pc_decomp_bs1 — PC static recompilation. Evaluate reproducibility and license before integration.
+- https://github.com/EddyGameDev/bioshock1-native-recomp — Xbox 360 recompilation; different inputs.
+- https://github.com/FrostySL/deep-sea-runtime — engine reimplementation candidate.
 
-## Next acceptance gates
-1. Confirm real game build and exact binary fingerprint with a local owned installation.
-2. Select a reproducible runtime path and comply with upstream licenses. No proprietary inputs in public Git.
-3. Run a small actual native runtime module on a physical iPhone; no JIT.
-4. Implement platform services and verified graphics/audio/input integration.
-5. Verify real game frames, levels and saves on hardware; only then claim playability.
+Next: validate a real game fingerprint and establish a reproducible native runtime module. No JIT or game execution is implemented.
