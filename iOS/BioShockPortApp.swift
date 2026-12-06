@@ -29,7 +29,7 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.6.0 • Metal Rendering")
+                    Text("0.7.0 • Audio & Media")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
@@ -58,6 +58,10 @@ struct ImportView: View {
                             status = "Recorded \(frame.draws.count) draw(s), \(frame.triangleCount) triangle(s). No GPU submission."
                         } catch { status = "Graphics probe failed: \(error)" }
                     }.disabled(busy)
+                }
+                Section("Audio and media") {
+                    AudioPanel()
+                    Button("Inspect installed media headers") { probeMedia() }.disabled(busy || manifest == nil)
                 }
                 Section("Original PC game") {
                     Button("Import game folder") { choosing = true }.disabled(busy)
@@ -90,6 +94,23 @@ struct ImportView: View {
                 case .success(let folder): perform(source: folder)
                 }
             }
+        }
+    }
+
+    private func probeMedia() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<[String: Int], Error> in
+                Result { try MediaHeader.inventory(store: Self.store()) }
+            }.value
+            switch result {
+            case .success(let counts):
+                status = counts.isEmpty ? "No standalone media candidates found." :
+                    counts.keys.sorted().map { "\($0): \(counts[$0, default: 0])" }.joined(separator: ", ")
+            case .failure(let error): status = "Media inspection failed: \(error)"
+            }
+            busy = false
         }
     }
 

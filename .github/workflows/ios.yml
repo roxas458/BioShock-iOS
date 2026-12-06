@@ -1,4 +1,4 @@
-name: iOS Metal Rendering Validation
+name: iOS Audio and Media Validation
 on:
   workflow_dispatch:
 concurrency:
@@ -26,9 +26,9 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/BioShockIOS.app dist/Payload/
           lipo -verify_arch arm64 dist/Payload/BioShockIOS.app/BioShockIOS
           cd dist
-          zip -qr BioShockIOS-0.6.0-unsigned.ipa Payload
+          zip -qr BioShockIOS-0.7.0-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: BioShockIOS-0.6.0-unsigned
-          path: dist/BioShockIOS-0.6.0-unsigned.ipa
+          name: BioShockIOS-0.7.0-unsigned
+          path: dist/BioShockIOS-0.7.0-unsigned.ipa
           if-no-files-found: error

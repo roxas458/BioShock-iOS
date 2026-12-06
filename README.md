@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.6.0 Metal Rendering
+# BioShock-iOS — 0.7.0 Audio & Media
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -13,7 +13,7 @@ Select a legally acquired original PC installation folder containing `Builds/Rel
 - Requires enough space for both old and new copies during replacement. App-private data is excluded from backup; no game data is sent to GitHub.
 
 ## Build and validate
-Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Metal Rendering Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
+Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Audio and Media Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
 
 ## Runtime research
 - https://github.com/phys-winner/pc_decomp_bs1 — PC static recompilation. Evaluate reproducibility and license before integration.
@@ -55,3 +55,11 @@ References: https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat 
 - Metal source compilation uses Apple's graphics API, not x86 CPU JIT.
 
 Next: validate the build and actual GPU readback, add audio/media foundation, and resolve the still-missing real game runtime and graphics ABI before claiming game rendering.
+
+## Audio and media foundation
+- Bounded RIFF/WAVE PCM16 decoder, mono/stereo at 8–96 kHz, chunk padding, format and alignment validation. No compressed codecs.
+- CPU mixer for up to eight compatible clips, per-clip and master gain, clipping protection. No resampling, spatial audio or streaming ring buffer.
+- AVAudioEngine / AVAudioPlayerNode finite PCM buffer playback of two original diagnostic tones, volume control and stop on inactivity. The ambient audio session respects silent mode; audible output requires device verification.
+- Imported standalone media candidate inventory reads only the first 12 bytes via the verified VFS; RIFF/WAVE, Ogg, Bink and ISO BMFF signatures are diagnostics, not decoders. No proprietary Bink playback, package audio extraction, video playback or game audio ABI.
+- Eleven Swift tests added, including native stereo buffer conversion. No build or test run for this revision.
+Next: touch controls and a real native module integration gate; current audio does not play BioShock resources.
