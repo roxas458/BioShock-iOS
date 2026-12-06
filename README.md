@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.4.0 Native Runtime
+# BioShock-iOS — 0.5.0 Graphics Compatibility
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -13,7 +13,7 @@ Select a legally acquired original PC installation folder containing `Builds/Rel
 - Requires enough space for both old and new copies during replacement. App-private data is excluded from backup; no game data is sent to GitHub.
 
 ## Build and validate
-Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Native Runtime Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
+Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Graphics Compatibility Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
 
 ## Runtime research
 - https://github.com/phys-winner/pc_decomp_bs1 — PC static recompilation. Evaluate reproducibility and license before integration.
@@ -35,3 +35,16 @@ Reference fingerprint source: https://github.com/phys-winner/pc_decomp_bs1/blob/
 - Neither probe interprets gameplay data or executes game code. No Win32 API exports, actual game entry point, graphics/audio backend or proprietary game module has been integrated.
 
 Next gate: run the existing tests and compile on macOS, validate the fixture on ARM64 hardware, obtain authorized reproducible game module inputs, then implement the specific platform ABI required by that module. No JIT.
+
+## Graphics compatibility foundation
+A CPU-only Swift command recorder models a limited D3D9-inspired subset. It does not expose COM/IDirect3DDevice9, translate shaders, or implement a real Direct3D device. No GPU submission yet.
+- D3DFMT_A8R8G8B8 (21) / X8R8G8B8 (22): pitched little-endian BGRA upload, XRGB alpha forced opaque.
+- INDEX16 (101) and INDEX32 (102), arbitrary vertex stride, indexed triangle lists with bounds validation (zero base vertex).
+- Immutable draw snapshots: resource bytes, texture, depth/cull/blend state, clear ARGB. State is recorded, not rendered.
+- Monotonic handles, release, begin/end/cancel frame, bounds and budget checks. The budget limits logical live and currently recorded resource bytes, not total process memory or returned frames retained by callers. Single-owner API.
+- Original synthetic XYZ triangle and 1x1 texture form a reproducible frame for the next Metal backend. The UI displays recorded command counts only.
+- Eleven Swift tests added; not executed yet. Real game module, Win32 graphics calls, shader translation, textures from actual game and rendering remain missing.
+
+References: https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat and https://learn.microsoft.com/en-us/windows/win32/direct3d9/dx9-graphics-reference-d3d-enums.
+
+Next: validate builds and implement a Metal consumer of the synthetic frame before integrating the real game graphics ABI.

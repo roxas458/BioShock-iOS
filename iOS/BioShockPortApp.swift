@@ -28,7 +28,7 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.4.0 • Native Runtime")
+                    Text("0.5.0 • Graphics Compatibility")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
@@ -45,6 +45,15 @@ struct ImportView: View {
                     Button("Run native AOT fixture") {
                         let value = RuntimeProbe.run()
                         status = "Synthetic native fixture: \(value) / expected \(RuntimeProbe.expected). " + (value == RuntimeProbe.expected ? "PASS" : "FAIL")
+                    }.disabled(busy)
+                }
+                Section("Graphics compatibility") {
+                    Text("CPU command recording only — no GPU rendering")
+                    Button("Validate synthetic graphics frame") {
+                        do {
+                            let frame = try GraphicsProbe.frame()
+                            status = "Recorded \(frame.draws.count) draw(s), \(frame.triangleCount) triangle(s). No GPU submission."
+                        } catch { status = "Graphics probe failed: \(error)" }
                     }.disabled(busy)
                 }
                 Section("Original PC game") {
