@@ -29,7 +29,7 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Platform") {
-                    Text("0.7.0 • Audio & Media")
+                    Text("0.8.0 • Touch Controls")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
@@ -62,6 +62,12 @@ struct ImportView: View {
                 Section("Audio and media") {
                     AudioPanel()
                     Button("Inspect installed media headers") { probeMedia() }.disabled(busy || manifest == nil)
+                }
+                Section("Touch controls") {
+                    NavigationLink("Open input sandbox") {
+                        ScrollView { TouchControlsPanel().padding() }
+                            .navigationTitle("Input sandbox")
+                    }.disabled(busy)
                 }
                 Section("Original PC game") {
                     Button("Import game folder") { choosing = true }.disabled(busy)

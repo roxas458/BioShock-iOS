@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.7.0 Audio & Media
+# BioShock-iOS — 0.8.0 Touch Controls
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -13,7 +13,7 @@ Select a legally acquired original PC installation folder containing `Builds/Rel
 - Requires enough space for both old and new copies during replacement. App-private data is excluded from backup; no game data is sent to GitHub.
 
 ## Build and validate
-Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Audio and Media Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
+Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Touch Controls Validation** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
 
 ## Runtime research
 - https://github.com/phys-winner/pc_decomp_bs1 — PC static recompilation. Evaluate reproducibility and license before integration.
@@ -63,3 +63,12 @@ Next: validate the build and actual GPU readback, add audio/media foundation, an
 - Imported standalone media candidate inventory reads only the first 12 bytes via the verified VFS; RIFF/WAVE, Ogg, Bink and ISO BMFF signatures are diagnostics, not decoders. No proprietary Bink playback, package audio extraction, video playback or game audio ABI.
 - Eleven Swift tests added, including native stereo buffer conversion. No build or test run for this revision.
 Next: touch controls and a real native module integration gate; current audio does not play BioShock resources.
+
+## Touch and controller input
+- Separate virtual movement/look sticks with radial dead zone and bounded axes. The input router combines touch and extended gamepad data per stick, touch taking priority above the dead zone; action holds are unioned and edge transitions tracked at sample time.
+- Four abstract action pads (interact, jump, crouch, menu), fixed corresponding gamepad mappings X/A/B/Menu; sensitivity, dead zone, vertical look inversion and swapped stick placement persist via AppStorage.
+- Dedicated SwiftUI sandbox updates an abstract position marker and camera angle readout. Polls the first connected extended GameController profile at a nominal 60 Hz while active; actual cadence is scheduler-dependent. Clears touch and router state on inactivity or disappearance. Very short transitions between samples or cancelled gestures may need further device validation.
+- Eleven Swift tests added for normalization, input merge, edge detection and demo bounds. No compilation or test execution for this revision.
+- This is not yet a game input ABI or camera implementation; no DirectInput/XInput compatibility or real game controller validation.
+
+Next gate: compile and validate the accumulated iOS foundation, then resolve missing executable translation and the game module ABI. A boot screen or passing fixtures is not successful game boot.
