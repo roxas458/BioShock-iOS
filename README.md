@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.9.0 Game Boot Validation
+# BioShock-iOS — 0.9.1 iOS Validation Build
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -13,7 +13,7 @@ Select a legally acquired original PC installation folder containing `Builds/Rel
 - Requires enough space for both old and new copies during replacement. App-private data is excluded from backup; no game data is sent to GitHub.
 
 ## Build and validate
-Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Game Boot Diagnostics** is manual; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
+Run `swift test` on macOS (CryptoKit). Run `xcodegen generate` and open the project to sign on your own development team. GitHub Actions **iOS Validation Build** supports manual dispatch and a push to main changing ci/BUILD_REQUEST.txt; unsigned IPA requires signing before device installation. The workflow and new tests have not been executed at publication time.
 
 ## Runtime research
 - https://github.com/phys-winner/pc_decomp_bs1 — PC static recompilation. Evaluate reproducibility and license before integration.
@@ -79,3 +79,6 @@ Run Startup Diagnostics from the app. A worker runs a serial, timestamped set of
 - A passing foundation is not a passing boot. Actual game module and game entry point gates are always blocked in this revision. Missing or duplicate gates cannot count as a complete boot.
 - Six new Swift tests cover aggregation, CPU fixtures, missing inputs and JSON. GitHub Actions remains manual, with a test-log artifact and unsigned IPA. No tests or builds have been run for this revision.
 - Next: run the accumulated validation workflow, fix any compilation failures and test the signed diagnostic application on a device. Prioritize obtaining a reproducible authorized real game module and its dependency ABI over adding more synthetic systems. Without this, gameplay compatibility cannot be established.
+
+## 0.9.1 validation build
+A single macOS 15 job runs the AOT generator checks, Swift tests, XcodeGen, ARM64 iPhoneOS Release compilation without signing, IPA integrity and bundle version checks, and uploads an IPA with SHA-256 checksum on success. Toolchain and test/build logs are uploaded even on failure when available. Ordinary source pushes do not trigger this workflow unless ci/BUILD_REQUEST.txt also changes. No game module has been integrated; this is a diagnostic application, not a playable release. GPU tests can skip on hosts without Metal. Physical device validation requires signing and installing the IPA separately.

@@ -38,7 +38,7 @@ struct ImportView: View {
                     Text("Actual game boot blocked: game module not linked.").font(.caption)
                 }
                 Section("Platform") {
-                    Text("0.9.0 • Game Boot Validation")
+                    Text("0.9.1 • iOS Validation Build")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
