@@ -4,7 +4,7 @@ import PortCore
 
 struct DeviceValidationPanel: View {
     let report: BootReport?
-    @AppStorage("device.validation.0.9.2") private var saved = ""
+    @AppStorage("device.validation.0.10.0") private var saved = ""
     @State private var session: DeviceValidation?
     private static func newSession() -> DeviceValidation {
         #if arch(arm64) && !targetEnvironment(simulator)

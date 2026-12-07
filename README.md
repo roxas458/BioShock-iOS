@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.9.2 Device Runtime Validation
+# BioShock-iOS — 0.10.0 Native Game Runtime Integration
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -87,3 +87,12 @@ A single macOS 15 job runs the AOT generator checks, Swift tests, XcodeGen, ARM6
 The previous 0.9.1 retry 2 built and packaged successfully (run 47655942579).
 This version adds a persisted, tester-driven device validation session. Start a new session from the checklist, return to the main screen and run Startup Diagnostics, run the GPU and audio probes, exercise both touch sticks, background/return and close/reopen the app. Record each observation and share the JSON report. The session persists across app launches. A physical ARM64 iOS target, passing current-session automated foundation checks and all six manual observations are required for device foundation confirmation; manual observations are self-reported, not automatically verified.
 Device model identifiers, account identifiers and location are not collected. The OS version and GPU name are included; reports are shared manually. The IPA is unsigned and must be signed with a suitable development identity before installation. Six additional Swift tests cover the session logic. Device execution has not occurred in CI. The original game module is still absent; even a successful device foundation report is not a game boot.
+
+## 0.10.0 game module integration gate
+0.9.2 CI completed successfully (run 47826908219), not physical device validation.
+The upstream PC project (https://github.com/phys-winner/pc_decomp_bs1) is Android-specific and requires locally generated lifted sources and other private build inputs. Its documentation identifies GPL-3.0-or-later code; no upstream implementation has been copied or linked here.
+- Seven exact reference fingerprints from upstream config/inputs.example.json are checked against the installed inventory. This is not a complete list of external runtime dependencies.
+- On a PC with legally owned GOG Classic 1.1 build 127339, run `python tools/audit_game_inputs.py "C:/Games/BioShock" --out runtime-input-audit.json`. This reads local files, checks sizes/hashes and lists ordinary PE32 import DLLs/symbols and entry RVA for matching modules. It does not execute or translate them; delay-load and dynamically resolved symbols remain unreported. Only share the metadata report, not game binaries.
+- A build-time C adapter hook accepts a developer-owned, reviewed LocalGameModule.inc implementing uint32_t bs_local_game_adapter_abi(void). That file is ignored by Git and absent in the public build. The default reports ABI 0; even a present adapter is not proof of game code or successful boot. No runtime loading of code from imported files.
+- Actual lifted code, x86 host/Win32 compatibility, required DLLs, Direct3D 10 and other real graphics/audio bindings and entry-point integration remain missing. The existing D3D9-inspired fixture is not sufficient. No successful game execution is claimed.
+- Three Swift and four Python test definitions added. Run the tests and validation build separately. Ordinary source updates do not trigger CI. Next priority is real input audit output and a reproducible authorized lifting pipeline, not new synthetic gameplay features.

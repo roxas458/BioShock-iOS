@@ -2,6 +2,7 @@
 #define BIOSHOCK_NATIVE_PROBE_H
 #include <stdint.h>
 #include "NativeRuntime.h"
+#include "GameModule.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -8,3 +8,7 @@ dist/
 GameData/
 DerivedData/
 .DS_Store
+
+# Developer-owned generated adapter and local game audit output
+Sources/NativeProbe/LocalGameModule.inc
+runtime-input-audit.json

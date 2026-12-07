@@ -27,7 +27,7 @@ public struct BootReport: Codable, Equatable, Sendable {
     public let createdAt: Date
     public let checks: [BootCheck]
     public init(checks: [BootCheck], createdAt: Date = Date()) {
-        self.schema = 1; self.version = "0.9.2"; self.createdAt = createdAt; self.checks = checks
+        self.schema = 1; self.version = "0.10.0"; self.createdAt = createdAt; self.checks = checks
     }
     private func allPassed(_ ids: [BootCheckID]) -> Bool {
         ids.allSatisfy { id in
@@ -41,7 +41,7 @@ public struct BootReport: Codable, Equatable, Sendable {
     // A verified synthetic foundation is not a game boot. These gates must
     // be backed by actual integration evidence in a future implementation.
     public var gameBootVerified: Bool {
-        schema == 1 && version == "0.9.2" &&
+        schema == 1 && version == "0.10.0" &&
         checks.count == BootCheckID.allCases.count &&
         allPassed(BootCheckID.allCases)
     }
@@ -135,7 +135,7 @@ public enum BootValidator {
         if let manifest = verified, let store {
             let match = GameBuildCatalog.classify(manifest.files.first { $0.path == "Builds/Release/Bioshock.exe" })
             checks.append(BootCheck(.gameBuild, match == .knownExecutable ? .passed : .blocked,
-                                    match == .knownExecutable ? "Main executable matches reference only; dependencies unverified" : "Executable fingerprint is not recognized"))
+                                    match == .knownExecutable ? "Main executable matches; \(GameModuleAudit.evaluate(manifest).filter { $0.status == .matched }.count)/7 reference inputs match; full runtime dependency ABI unverified" : "Executable fingerprint is not recognized"))
             checks.append(check(.mapRead, {
                 guard let map = manifest.files.first(where: { $0.path.hasPrefix("Content/Maps/") && $0.path.lowercased().hasSuffix(".bsm") && $0.size >= 4 }) else { return false }
                 let fs = try RuntimeFiles(generation: store.root.appendingPathComponent(manifest.id.uuidString), manifest: manifest)
@@ -148,7 +148,7 @@ public enum BootValidator {
             checks.append(BootCheck(.mapRead, .blocked, "Requires verified local files"))
         }
         // Never promote the AOT fixture to an actual game entry point.
-        checks.append(BootCheck(.gameModule, .blocked, "No authorized recompiled BioShock module linked"))
+        checks.append(BootCheck(.gameModule, .blocked, RuntimeProbe.gameAdapterABI == 0 ? "No local game adapter compiled" : "Adapter ABI present; complete game module not validated"))
         checks.append(BootCheck(.gameEntryPoint, .blocked, "Game entry point and dependency ABI not implemented"))
         return BootReport(checks: checks)
     }

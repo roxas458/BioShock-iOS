@@ -40,8 +40,11 @@ struct ImportView: View {
                     }
                     Text("Actual game boot blocked: game module not linked.").font(.caption)
                 }
+                Section("Native game module") {
+                    NavigationLink("Audit game module inputs") { GameModuleAuditView(manifest: manifest) }.disabled(busy)
+                }
                 Section("Platform") {
-                    Text("0.9.2 • Device Runtime Validation")
+                    Text("0.10.0 • Native Game Runtime Integration")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")

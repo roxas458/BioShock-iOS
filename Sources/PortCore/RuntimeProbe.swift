@@ -12,7 +12,9 @@ public enum RuntimeProbe {
         return "other"
         #endif
     }
-    public static let gameModuleLinked = false
+    public static var gameAdapterABI: UInt32 { bs_game_adapter_abi() }
+    // A linked adapter is not yet a complete game module.
+    public static var gameModuleLinked: Bool { false }
 }
 
 public enum GameBuildMatch: Equatable, Sendable {
