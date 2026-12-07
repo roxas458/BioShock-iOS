@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.9.1 iOS Validation Build
+# BioShock-iOS — 0.9.2 Device Runtime Validation
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -82,3 +82,8 @@ Run Startup Diagnostics from the app. A worker runs a serial, timestamped set of
 
 ## 0.9.1 validation build
 A single macOS 15 job runs the AOT generator checks, Swift tests, XcodeGen, ARM64 iPhoneOS Release compilation without signing, IPA integrity and bundle version checks, and uploads an IPA with SHA-256 checksum on success. Toolchain and test/build logs are uploaded even on failure when available. Ordinary source pushes do not trigger this workflow unless ci/BUILD_REQUEST.txt also changes. No game module has been integrated; this is a diagnostic application, not a playable release. GPU tests can skip on hosts without Metal. Physical device validation requires signing and installing the IPA separately.
+
+## 0.9.2 physical device validation
+The previous 0.9.1 retry 2 built and packaged successfully (run 47655942579).
+This version adds a persisted, tester-driven device validation session. Start a new session from the checklist, return to the main screen and run Startup Diagnostics, run the GPU and audio probes, exercise both touch sticks, background/return and close/reopen the app. Record each observation and share the JSON report. The session persists across app launches. A physical ARM64 iOS target, passing current-session automated foundation checks and all six manual observations are required for device foundation confirmation; manual observations are self-reported, not automatically verified.
+Device model identifiers, account identifiers and location are not collected. The OS version and GPU name are included; reports are shared manually. The IPA is unsigned and must be signed with a suitable development identity before installation. Six additional Swift tests cover the session logic. Device execution has not occurred in CI. The original game module is still absent; even a successful device foundation report is not a game boot.

@@ -30,6 +30,9 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section("Boot diagnostics") {
+                    NavigationLink("Device validation checklist") {
+                        DeviceValidationPanel(report: bootReport)
+                    }.disabled(busy)
                     Button("Run startup diagnostics") { validateBoot() }.disabled(busy)
                     if let report = bootReport {
                         Text(report.summary)
@@ -38,7 +41,7 @@ struct ImportView: View {
                     Text("Actual game boot blocked: game module not linked.").font(.caption)
                 }
                 Section("Platform") {
-                    Text("0.9.1 • iOS Validation Build")
+                    Text("0.9.2 • Device Runtime Validation")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")

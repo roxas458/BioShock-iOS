@@ -1,4 +1,2 @@
-0.9.1 iOS Validation Build
-One requested validation run for main.
-
-Retry 2: corrected lipo architecture verification.
+0.9.2 Device Runtime Validation
+One requested ARM64 validation build for the device checklist.
