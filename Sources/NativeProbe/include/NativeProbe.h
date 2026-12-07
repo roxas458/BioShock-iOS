@@ -4,6 +4,7 @@
 #include "NativeRuntime.h"
 #include "GameModule.h"
 #include "WinCompat.h"
+#include "ModuleRegistry.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

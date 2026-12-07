@@ -43,6 +43,13 @@ struct ImportView: View {
                 Section("Native game module") {
                     NavigationLink("Audit game module inputs") { GameModuleAuditView(manifest: manifest) }.disabled(busy)
                 }
+                Section("DLL compatibility") {
+                    Text("Actual game DLLs linked: \(DLLCompatibility.actualGameDLLsLinked)")
+                    Button("Run static DLL registry fixture") {
+                        let mask = DLLCompatibility.fixtureMask()
+                        status = "DLL registry fixture: \(mask) / \(DLLCompatibility.expectedMask). " + (mask == DLLCompatibility.expectedMask ? "PASS" : "FAIL")
+                    }.disabled(busy)
+                }
                 Section("Windows compatibility") {
                     Text("Partial host services, not linked Win32 exports")
                     Button("Run native Windows service fixture") {
@@ -51,7 +58,7 @@ struct ImportView: View {
                     }.disabled(busy)
                 }
                 Section("Platform") {
-                    Text("0.11.0 • Windows API Compatibility")
+                    Text("0.12.0 • DLL Compatibility")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")

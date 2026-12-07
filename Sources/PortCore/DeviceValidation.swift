@@ -28,7 +28,7 @@ public struct DeviceValidation: Codable, Equatable, Sendable {
     public private(set) var observations: [String: DeviceObservation]
     public init(physicalIOS: Bool, osVersion: String, architecture: String, gpu: String,
                 startedAt: Date = Date()) {
-        self.schema = 1; self.version = "0.11.0"; self.startedAt = startedAt
+        self.schema = 1; self.version = "0.12.0"; self.startedAt = startedAt
         self.physicalIOS = physicalIOS; self.osVersion = osVersion
         self.architecture = architecture; self.gpu = gpu
         self.report = nil; self.observations = [:]
@@ -41,7 +41,7 @@ public struct DeviceValidation: Codable, Equatable, Sendable {
     }
     public mutating func attach(_ report: BootReport) { self.report = report }
     public var deviceFoundationConfirmed: Bool {
-        guard physicalIOS, architecture == "ARM64", version == "0.11.0",
+        guard physicalIOS, architecture == "ARM64", version == "0.12.0",
               let report, report.schema == 1, report.version == version,
               report.createdAt >= startedAt, report.foundationPassed,
               report.checks.filter({ $0.id == .architecture }).count == 1,
