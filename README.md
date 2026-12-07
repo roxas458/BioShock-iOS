@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.12.0 DLL Compatibility
+# BioShock-iOS — 0.12.1 iOS Runtime Validation Build
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -105,3 +105,6 @@ Run `python tools/classify_imports.py runtime-input-audit.json --out runtime-imp
 C registry for trusted statically linked adapter callbacks: up to 32 modules and 128 exports per module. Case-insensitive ASCII module names, optional .dll suffix, case-sensitive function names, ordinal-only exports, duplicate rejection, reference counts and explicit missing-module/symbol errors. Module handles are stable per registry, not Windows handles; releasing the last reference disables calls until reopened. The registry does not unload code. Callbacks use one uniform native signature (context, uint32 argument, uint32 result); it does not support arbitrary x86 signatures, PE relocation, forwarded exports, TLS, DLL entry points or runtime binary loading. The only registered test module is an original synthetic fixture. No Windows DLL or game module is linked, and no existing Win32-inspired service is claimed as a resolved export.
 Run `python tools/dll_dependency_report.py runtime-input-audit.json --out runtime-dll-report.json` to group actual audited ordinary imports by DLL, consumers, names and ordinals, with partial host-service candidates. All modules remain explicitly unbound. No proprietary binaries or code are included. Eight Swift and two Python test definitions were added; no CI run requested.
 Next: validate 0.12.0 and obtain actual local game input audit, then integrate real translated modules and implement their typed ABI adapters. Further synthetic compatibility milestones do not establish game launch.
+
+## 0.12.1 runtime validation build
+A single requested macOS 15 CI job validates all Python unit tests, deterministic AOT output, Swift/C tests (including the static module and Win32-inspired fixtures), and builds the unsigned ARM64 iOS diagnostic app. It verifies the bundle version, architecture, IPA ZIP integrity and SHA-256 checksum. Python, AOT, Swift, toolchain and compiler logs are retained when available. The trigger remains a change to ci/BUILD_REQUEST.txt on main or manual dispatch; ordinary source changes do not launch builds. The actual recompiled BioShock executable and DLLs are absent, and a successful build is not proof of game boot or device execution.

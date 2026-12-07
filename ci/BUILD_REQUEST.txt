@@ -1,2 +1,2 @@
-0.9.2 Device Runtime Validation
-One requested ARM64 validation build for the device checklist.
+0.12.1 iOS Runtime Validation Build
+One requested ARM64 validation run for the accumulated game-input, Win32 host and static DLL registry changes.

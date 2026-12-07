@@ -58,7 +58,7 @@ struct ImportView: View {
                     }.disabled(busy)
                 }
                 Section("Platform") {
-                    Text("0.12.0 • DLL Compatibility")
+                    Text("0.12.1 • iOS Runtime Validation Build")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")

@@ -27,7 +27,7 @@ public struct BootReport: Codable, Equatable, Sendable {
     public let createdAt: Date
     public let checks: [BootCheck]
     public init(checks: [BootCheck], createdAt: Date = Date()) {
-        self.schema = 1; self.version = "0.12.0"; self.createdAt = createdAt; self.checks = checks
+        self.schema = 1; self.version = "0.12.1"; self.createdAt = createdAt; self.checks = checks
     }
     private func allPassed(_ ids: [BootCheckID]) -> Bool {
         ids.allSatisfy { id in
@@ -41,7 +41,7 @@ public struct BootReport: Codable, Equatable, Sendable {
     // A verified synthetic foundation is not a game boot. These gates must
     // be backed by actual integration evidence in a future implementation.
     public var gameBootVerified: Bool {
-        schema == 1 && version == "0.12.0" &&
+        schema == 1 && version == "0.12.1" &&
         checks.count == BootCheckID.allCases.count &&
         allPassed(BootCheckID.allCases)
     }
