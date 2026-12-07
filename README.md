@@ -1,4 +1,4 @@
-# BioShock-iOS — 0.10.0 Native Game Runtime Integration
+# BioShock-iOS — 0.11.0 Windows API Compatibility
 
 Experimental ARM64 iOS foundation for the original 2007 PC game. Not a playable port or an official 2K product. No proprietary game files or third-party engine code are distributed.
 
@@ -96,3 +96,7 @@ The upstream PC project (https://github.com/phys-winner/pc_decomp_bs1) is Androi
 - A build-time C adapter hook accepts a developer-owned, reviewed LocalGameModule.inc implementing uint32_t bs_local_game_adapter_abi(void). That file is ignored by Git and absent in the public build. The default reports ABI 0; even a present adapter is not proof of game code or successful boot. No runtime loading of code from imported files.
 - Actual lifted code, x86 host/Win32 compatibility, required DLLs, Direct3D 10 and other real graphics/audio bindings and entry-point integration remain missing. The existing D3D9-inspired fixture is not sufficient. No successful game execution is claimed.
 - Three Swift and four Python test definitions added. Run the tests and validation build separately. Ordinary source updates do not trigger CI. Next priority is real input audit output and a reproducible authorized lifting pipeline, not new synthetic gameplay features.
+
+## 0.11.0 Windows host services
+A statically compiled C host-service context implements read-only file handles, size, bounded seek, sequential read with EOF, context-local error codes, an aligned bump arena with checked memory reads/writes, and a monotonic session clock. It uses synchronous caller-supplied size/read callbacks; no filesystem paths are opened by the C layer. Limits: 64 handles, 1 MiB per read, 16 MiB arena. Handles are monotonic within a context. No writes, overlapping I/O, allocation free, thread-local errors, executable memory, threads, TLS, DLL loading, or actual Win32 ABI exports. A native fixture exercises independent cursors, invalid paths/handles, EOF, seek overflow, arena bounds and monotonic clock. The startup native host diagnostic now includes this fixture. Actual game/VFS binding to this new service context is not implemented.
+Run `python tools/classify_imports.py runtime-input-audit.json --out runtime-import-coverage.json` after the 0.10.0 local audit. It marks ordinary imports that have related partial services, never as resolved symbols. Dynamic imports and actual ABI bindings remain unverified. Six Swift and two Python test definitions were added; no CI run requested. The real lifted module, platform dependency ABI, thread/synchronization semantics, Direct3D and media integrations remain blockers. Version 0.11.0 is a development milestone, not a playable release.

@@ -1,4 +1,4 @@
-name: iOS Native Game Runtime Validation
+name: iOS Windows API Compatibility Validation
 on:
   workflow_dispatch:
   push:
@@ -23,6 +23,7 @@ jobs:
         run: |
           python3 tools/test_aot_probe.py
           python3 tools/test_game_inputs.py
+          python3 tools/test_classify_imports.py
           python3 tools/generate_aot_probe.py --check
       - name: Run Swift tests
         run: |
@@ -41,22 +42,22 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/BioShockIOS.app dist/Payload/
           xcrun lipo dist/Payload/BioShockIOS.app/BioShockIOS -verify_arch arm64
           xcrun lipo dist/Payload/BioShockIOS.app/BioShockIOS -archs | tee diagnostics/architecture.log
-          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' dist/Payload/BioShockIOS.app/Info.plist | grep -Fx 0.10.0
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' dist/Payload/BioShockIOS.app/Info.plist | grep -Fx 0.11.0
           cd dist
-          zip -qr BioShockIOS-0.10.0-unsigned.ipa Payload
-          shasum -a 256 BioShockIOS-0.10.0-unsigned.ipa > BioShockIOS-0.10.0-unsigned.ipa.sha256
-          unzip -tq BioShockIOS-0.10.0-unsigned.ipa
+          zip -qr BioShockIOS-0.11.0-unsigned.ipa Payload
+          shasum -a 256 BioShockIOS-0.11.0-unsigned.ipa > BioShockIOS-0.11.0-unsigned.ipa.sha256
+          unzip -tq BioShockIOS-0.11.0-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: BioShockIOS-0.10.0-unsigned
+          name: BioShockIOS-0.11.0-unsigned
           path: |
-            dist/BioShockIOS-0.10.0-unsigned.ipa
-            dist/BioShockIOS-0.10.0-unsigned.ipa.sha256
+            dist/BioShockIOS-0.11.0-unsigned.ipa
+            dist/BioShockIOS-0.11.0-unsigned.ipa.sha256
           if-no-files-found: error
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BioShockIOS-0.10.0-validation-logs
+          name: BioShockIOS-0.11.0-validation-logs
           path: diagnostics/
           if-no-files-found: ignore

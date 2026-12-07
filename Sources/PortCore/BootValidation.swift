@@ -27,7 +27,7 @@ public struct BootReport: Codable, Equatable, Sendable {
     public let createdAt: Date
     public let checks: [BootCheck]
     public init(checks: [BootCheck], createdAt: Date = Date()) {
-        self.schema = 1; self.version = "0.10.0"; self.createdAt = createdAt; self.checks = checks
+        self.schema = 1; self.version = "0.11.0"; self.createdAt = createdAt; self.checks = checks
     }
     private func allPassed(_ ids: [BootCheckID]) -> Bool {
         ids.allSatisfy { id in
@@ -41,7 +41,7 @@ public struct BootReport: Codable, Equatable, Sendable {
     // A verified synthetic foundation is not a game boot. These gates must
     // be backed by actual integration evidence in a future implementation.
     public var gameBootVerified: Bool {
-        schema == 1 && version == "0.10.0" &&
+        schema == 1 && version == "0.11.0" &&
         checks.count == BootCheckID.allCases.count &&
         allPassed(BootCheckID.allCases)
     }
@@ -80,8 +80,8 @@ public enum BootValidator {
         checks.append(check(.nativeHost, {
             let r = try NativeRuntime.synthetic()
             return r.nativeValue == RuntimeProbe.expected && r.bytesRead == 4 &&
-                r.byteSum == 10 && r.guestBytesUsed == 8
-        }, success: "Synthetic Swift/C callback and arena roundtrip", failure: "Host fixture mismatch"))
+                r.byteSum == 10 && r.guestBytesUsed == 8 && WindowsCompatibility.validate()
+        }, success: "Synthetic Swift/C callback, arena roundtrip and Win32-inspired host services", failure: "Host fixture mismatch"))
         checks.append(check(.graphics, {
             let f = try GraphicsProbe.frame()
             return f.triangleCount == 1 && f.draws.count == 1 &&

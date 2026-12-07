@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include "NativeRuntime.h"
 #include "GameModule.h"
+#include "WinCompat.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -43,8 +43,15 @@ struct ImportView: View {
                 Section("Native game module") {
                     NavigationLink("Audit game module inputs") { GameModuleAuditView(manifest: manifest) }.disabled(busy)
                 }
+                Section("Windows compatibility") {
+                    Text("Partial host services, not linked Win32 exports")
+                    Button("Run native Windows service fixture") {
+                        let mask = WindowsCompatibility.fixtureMask()
+                        status = "Host service fixture: \(mask) / \(WindowsCompatibility.expectedMask). " + (mask == WindowsCompatibility.expectedMask ? "PASS" : "FAIL")
+                    }.disabled(busy)
+                }
                 Section("Platform") {
-                    Text("0.10.0 • Native Game Runtime Integration")
+                    Text("0.11.0 • Windows API Compatibility")
                     Text(MTLCreateSystemDefaultDevice().map { "Metal: \($0.name)" } ?? "Metal unavailable")
                     Text("CPU: \(RuntimeProbe.architecture)")
                     Text("Game runtime: not linked")
